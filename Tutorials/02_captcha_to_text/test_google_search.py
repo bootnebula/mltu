@@ -23,7 +23,7 @@ driver = webdriver.Chrome(options=options)
 
 try:
     wait = WebDriverWait(driver, 20)
-    driver.get("https://pearl.registration.kerala.gov.in/regd_doc_view.php?tok=44j3s2akj4sddd")
+    driver.get("https://pearl.registration.kerala.gov.in/index.php")
 
     search_box = wait.until(
         EC.element_to_be_clickable(
