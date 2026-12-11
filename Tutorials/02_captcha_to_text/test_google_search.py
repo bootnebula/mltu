@@ -42,7 +42,7 @@ def step1():
         SRO =  "Vadakkumkara"
         DOCNO =  "1234"
         YEAR=  "2023"
-        
+
         district_box = wait.until(
             EC.element_to_be_clickable((By.XPATH, "//select[@id='district']"))
         )
@@ -77,5 +77,15 @@ def step1():
     except Exception as error:
         print(f"Google search automation failed: {error}")
         raise
+    return driver
+#step1()
 
-step1()
+def step2(driver):
+    wait = WebDriverWait(driver, 20)
+    CAPTCHA="123456"
+    captch = wait.until(
+        EC.element_to_be_clickable((By.XPATH, "//input[@id='imgtext'] ")))
+
+    captch.send_keys(CAPTCHA)
+
+    print("captcha  automation passed")

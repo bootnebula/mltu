@@ -25,6 +25,10 @@ if __name__ == "__main__":
     import pandas as pd
     from tqdm import tqdm
     from mltu.configs import BaseModelConfigs
+    import test_google_search
+
+    driver=test_google_search.step1()
+    test_google_search.step2(driver)
 
     configs = BaseModelConfigs.load("Models/02_captcha_to_text/202612082157/configs.yaml")
 
