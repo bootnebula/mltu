@@ -13,9 +13,10 @@ options = Options()
 
 chromium_binary = os.environ.get(
     "CHROMIUM_BINARY",
-    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 )
-options.binary_location = chromium_binary
+if os.path.isfile(chromium_binary):
+    options.binary_location = chromium_binary
 options.add_argument("--start-maximized")
 
 driver = webdriver.Chrome(options=options)
