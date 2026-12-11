@@ -6,45 +6,76 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support.ui import Select, WebDriverWait
 
 
 
-options = Options()
 
-chromium_binary = os.environ.get(
+
+def step1():
+    options = Options()
+
+    chromium_binary = os.environ.get(
     "CHROMIUM_BINARY",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 )
-if os.path.isfile(chromium_binary):
-    options.binary_location = chromium_binary
-options.add_argument("--start-maximized")
+    if os.path.isfile(chromium_binary):
+        options.binary_location = chromium_binary
+    options.add_argument("--start-maximized")
 
-driver = webdriver.Chrome(options=options)
+    driver = webdriver.Chrome(options=options)
 
-try:
-    wait = WebDriverWait(driver, 20)
-    driver.get("https://pearl.registration.kerala.gov.in/index.php")
+    try:
+        wait = WebDriverWait(driver, 20)
+        driver.get("https://pearl.registration.kerala.gov.in/index.php")
 
-    search_box = wait.until(
+        doc_box = wait.until(
         EC.element_to_be_clickable(
-            (By.XPATH, "//textarea[@name='q'] | //input[@name='q']")
+            (By.XPATH, "//a[normalize-space()='Document Details']")
         )
-    )
+        )
+
+        doc_box.click()
 
 
+        DISTRICT =  "Thrissur"
+        SRO =  "Vadakkumkara"
+        DOCNO =  "1234"
+        YEAR=  "2023"
+        
+        district_box = wait.until(
+            EC.element_to_be_clickable((By.XPATH, "//select[@id='district']"))
+        )
+
+        district_select = Select(district_box)
+        district_select.select_by_visible_text(DISTRICT)
+        print(f"Selected district: {district_select.first_selected_option.text}")
+
+        sro = wait.until(
+                    EC.element_to_be_clickable((By.XPATH, "//select[@id='sro']"))
+                )
+        
+
+
+        sro_select = Select(sro)
+        sro_select.select_by_visible_text(SRO)
+        print(f"Selected sro: {sro_select.first_selected_option.text}")
+
+    #//a[normalize-space()='Document Details']docno
     
-    search_box.send_keys("BrowserStack Selenium")
-    search_box.send_keys(Keys.RETURN)
+        docno = wait.until(
+            EC.element_to_be_clickable((By.XPATH, "//input[@id='docno'] ")))
 
-    wait.until(
-        EC.presence_of_element_located(
-            (By.XPATH, "//h3[contains(normalize-space(), 'BrowserStack')]")
-        )
-    )
-    print("Google search automation passed")
-except Exception as error:
-    print(f"Google search automation failed: {error}")
-    raise
-finally:
-    driver.quit()
+        docno.send_keys(DOCNO)
+
+        year = wait.until(
+            EC.element_to_be_clickable((By.XPATH, "//input[@id='year'] "))) 
+        year.send_keys(YEAR)
+
+
+        print("Google search automation passed")
+    except Exception as error:
+        print(f"Google search automation failed: {error}")
+        raise
+
+step1()
