@@ -9,6 +9,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 
+
 options = Options()
 
 chromium_binary = os.environ.get(
@@ -30,6 +31,9 @@ try:
             (By.XPATH, "//textarea[@name='q'] | //input[@name='q']")
         )
     )
+
+
+    
     search_box.send_keys("BrowserStack Selenium")
     search_box.send_keys(Keys.RETURN)
 
