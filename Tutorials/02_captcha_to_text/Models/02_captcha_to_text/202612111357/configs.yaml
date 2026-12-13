@@ -1,0 +1,9 @@
+batch_size: 64
+height: 50
+learning_rate: 0.001
+max_text_length: 9
+model_path: Models/02_captcha_to_text/202612111357
+train_epochs: 1000
+train_workers: 20
+vocab: tera52xo3Sy14._0Db
+width: 200

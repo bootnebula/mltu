@@ -1,5 +1,6 @@
 # filepath: /Users/akhil/Documents/pearl/mltu/Tutorials/02_captcha_to_text/test_google_search.py
 import os
+import time
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
@@ -9,8 +10,78 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
 
+CAPTCHA_OUTPUT = os.path.join(
+    os.path.dirname(__file__),
+    "Datasets",
+    "pearls1",
+    "captch1.png",
+)
 
 
+def capture_captcha(driver, wait, retries=3):
+    os.makedirs(os.path.dirname(CAPTCHA_OUTPUT), exist_ok=True)
+
+    for attempt in range(1, retries + 1):
+        try:
+            if os.path.exists(CAPTCHA_OUTPUT):
+                os.remove(CAPTCHA_OUTPUT)
+
+            image_element = wait.until(
+                EC.visibility_of_element_located((By.XPATH, "//img[@id='captchaImage']"))
+            )
+
+            wait.until(
+                lambda current_driver: current_driver.execute_script(
+                    "const image = arguments[0];"
+                    "return image.complete && image.naturalWidth > 0 "
+                    "&& image.naturalHeight > 0;",
+                    image_element,
+                )
+            )
+
+            driver.execute_script(
+                "arguments[0].scrollIntoView({block: 'center', inline: 'center'});",
+                image_element,
+            )
+            time.sleep(0.5)
+
+            if image_element.screenshot(CAPTCHA_OUTPUT):
+                if os.path.isfile(CAPTCHA_OUTPUT) and os.path.getsize(CAPTCHA_OUTPUT) > 100:
+                    print(f"CAPTCHA screenshot saved: {CAPTCHA_OUTPUT}")
+                    return image_element
+
+            raise RuntimeError("CAPTCHA screenshot was empty or could not be saved")
+        except Exception as error:
+            print(f"CAPTCHA capture attempt {attempt}/{retries} failed: {error}")
+            if attempt == retries:
+                raise
+            time.sleep(1)
+
+
+
+
+def select_sro(wait, sro_name, retries=3):
+    xpath = "//select[@id='sro']"
+
+    for attempt in range(1, retries + 1):
+        try:
+            wait.until(EC.presence_of_element_located((By.XPATH, xpath)))
+
+            wait.until(lambda driver: any(
+                option.text.strip() == sro_name
+                for option in Select(driver.find_element(By.XPATH, xpath)).options
+            ))
+
+            sro_element = wait.until(EC.element_to_be_clickable((By.XPATH, xpath)))
+            sro_select = Select(sro_element)
+            sro_select.select_by_visible_text(sro_name)
+            print(f"Selected sro: {sro_select.first_selected_option.text}")
+            return sro_select
+        except Exception as error:
+            print(f"SRO selection attempt {attempt}/{retries} failed: {error}")
+            if attempt == retries:
+                raise
+            time.sleep(1)
 
 def step1():
     options = Options()
@@ -40,26 +111,24 @@ def step1():
 
         DISTRICT =  "Thrissur"
         SRO =  "Vadakkumkara"
-        DOCNO =  "1234"
-        YEAR=  "2023"
+        DOCNO =  "870"
+        YEAR=  "1978"
+
+        image_element = capture_captcha(driver, wait)
+
 
         district_box = wait.until(
             EC.element_to_be_clickable((By.XPATH, "//select[@id='district']"))
         )
 
+        
+          # Wait for 2 seconds to ensure the dropdown is fully loaded
+        
         district_select = Select(district_box)
         district_select.select_by_visible_text(DISTRICT)
         print(f"Selected district: {district_select.first_selected_option.text}")
 
-        sro = wait.until(
-                    EC.element_to_be_clickable((By.XPATH, "//select[@id='sro']"))
-                )
-        
-
-
-        sro_select = Select(sro)
-        sro_select.select_by_visible_text(SRO)
-        print(f"Selected sro: {sro_select.first_selected_option.text}")
+        select_sro(wait, SRO)
 
     #//a[normalize-space()='Document Details']docno
     
@@ -68,24 +137,26 @@ def step1():
 
         docno.send_keys(DOCNO)
 
+        time.sleep(5)
+
         year = wait.until(
             EC.element_to_be_clickable((By.XPATH, "//input[@id='year'] "))) 
         year.send_keys(YEAR)
-
+        time.sleep(2)
 
         print("Google search automation passed")
     except Exception as error:
         print(f"Google search automation failed: {error}")
         raise
-    return driver
+    return wait
 #step1()
 
-def step2(driver):
-    wait = WebDriverWait(driver, 20)
-    CAPTCHA="123456"
+def step2(wait,number):
+   # wait = WebDriverWait(driver, 20)
+    CAPTCHA=number
     captch = wait.until(
         EC.element_to_be_clickable((By.XPATH, "//input[@id='imgtext'] ")))
 
     captch.send_keys(CAPTCHA)
-
+    time.sleep(2)
     print("captcha  automation passed")

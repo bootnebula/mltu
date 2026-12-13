@@ -1,6 +1,7 @@
 import cv2
 import typing
 import numpy as np
+import time
 
 from mltu.inferenceModel import OnnxInferenceModel
 from mltu.utils.text_utils import ctc_decoder, get_cer
@@ -27,8 +28,8 @@ if __name__ == "__main__":
     from mltu.configs import BaseModelConfigs
     import test_google_search
 
-    driver=test_google_search.step1()
-    test_google_search.step2(driver)
+    wait=test_google_search.step1()
+   # test_google_search.step2(driver)
 
     configs = BaseModelConfigs.load("Models/02_captcha_to_text/202612082157/configs.yaml")
 
@@ -44,7 +45,9 @@ if __name__ == "__main__":
 
         cer = get_cer(prediction_text, label)
         print(f"Image: {image_path}, Label: {label}, Prediction: {prediction_text}, CER: {cer}")
-
+        test_google_search.step2(wait, prediction_text)
         accum_cer.append(cer)
 
     print(f"Average CER: {np.average(accum_cer)}")
+    
+    
