@@ -161,19 +161,29 @@ def step2(wait,number):
     time.sleep(2)
     print(f"captcha : {CAPTCHA} automation progress" )
 
-def step3(wait):
+def step3(wait, docno=None):
         try:
             submit_button = wait.until(
                 EC.element_to_be_clickable((By.XPATH, "(//input[@id='search'])[1]"))
             )
             submit_button.click()
             print("Form submitted successfully.")
+            try:
+                wait.until(EC.presence_of_element_located((By.XPATH, "(//img[@alt='no data'])[1]")))
+                return True    
+            except Exception as error:
+                print(f"Form submission successful, but no data found: {error}")
+  
             wait.until(EC.presence_of_element_located((By.XPATH, "//td[normalize-space()='Claimant Details']")))
             print("Serch results loaded successfully.")
             screenshot_output = os.path.join(
                 os.path.dirname(__file__),
-                "Datasets/pearls1/form_submission_success.png",
+                "Datasets",
+                "pearls1",
+                f"form_submission_success{docno or 'unknown'}.png",
             )
+            os.makedirs(os.path.dirname(screenshot_output), exist_ok=True)
+
             webdriver_instance = getattr(wait, "_driver", None)
             if webdriver_instance is None:
                 raise RuntimeError("WebDriver instance is unavailable")
@@ -191,4 +201,54 @@ def step3(wait):
             print("If results failed try change image button.")
             reloadBig=wait.until(EC.presence_of_element_located((By.XPATH, "//img[@title='Click here to change the character verification code']")))
             reloadBig.click()
+            print("************************change CATCH TO NEW ***********.")
+            capture_captcha(driver, wait,1)
+            print("************************DONE CATCH TO NEW ***********.")
+            return False
+
+def step4(wait, docno):
+        try:
+            wait.until(EC.presence_of_element_located((By.XPATH, "//td[contains(text(),'പ്രഭാകരൻ')]")))
+            print("Serch results പ്രഭാകരൻ loaded successfully.")
+            screenshot_output = os.path.join(
+                os.path.dirname(__file__),
+                "Datasets",
+                "pearls1",
+                f"match_success{docno or 'unknown'}.png",
+            )
+            os.makedirs(os.path.dirname(screenshot_output), exist_ok=True)
+
+            webdriver_instance = getattr(wait, "_driver", None)
+            if webdriver_instance is None:
+                raise RuntimeError("WebDriver instance is unavailable")
+
+            if not webdriver_instance.save_screenshot(screenshot_output):
+                raise RuntimeError("Could not save form submission screenshot")
+
+            if not os.path.isfile(screenshot_output) or os.path.getsize(screenshot_output) <= 100:
+                raise RuntimeError("Saved screenshot is missing or empty")
+
+            print(f"docno  successfully matched: {screenshot_output}")
+            return True
+        except Exception as error:
+            print(f"match submission attempt failed: {error}")
+            print("If results failed try change image button.cature screens hot *****")
+            screenshot_output = os.path.join(
+                os.path.dirname(__file__),
+                "Datasets",
+                "pearls1",
+                f"notfound_failed{docno or 'unknown'}.png",
+            )
+            os.makedirs(os.path.dirname(screenshot_output), exist_ok=True)
+            webdriver_instance = getattr(wait, "_driver", None)
+            if webdriver_instance is None:
+                raise RuntimeError("WebDriver instance is unavailable")
+
+            if not webdriver_instance.save_screenshot(screenshot_output):
+                raise RuntimeError("Could not save form submission screenshot")
+
+            if not os.path.isfile(screenshot_output) or os.path.getsize(screenshot_output) <= 100:
+                raise RuntimeError("Saved screenshot is missing or empty")
+    
+            print(f"no--docno  successfully matched: {screenshot_output}")
             return False

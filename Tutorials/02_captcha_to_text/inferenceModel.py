@@ -22,13 +22,9 @@ class ImageToWordModel(OnnxInferenceModel):
 
         return text
 
-if __name__ == "__main__":
-    import pandas as pd
-    from tqdm import tqdm
-    from mltu.configs import BaseModelConfigs
-    import test_google_search
-
-    wait=test_google_search.step1("870")
+def new_func(ImageToWordModel,docno):
+    
+    wait=test_google_search.step1(docno)
    # test_google_search.step2(driver)
 
     configs = BaseModelConfigs.load("Models/02_captcha_to_text/202612082157/configs.yaml")
@@ -39,28 +35,37 @@ if __name__ == "__main__":
 
     accum_cer = []
     for image_path, label in tqdm(df):
-        image = cv2.imread(image_path.replace("\\", "/"))
-
-        prediction_text = model.predict(image)
-
-        cer = get_cer(prediction_text, label)
-        print(f"Image: {image_path}, Label: {label}, Prediction: {prediction_text}, CER: {cer}")
-        count=0
-        while count<3:
-            try:
-                test_google_search.step2(wait, prediction_text)
-                accum_cer.append(cer)
-                flag=test_google_search.step3(wait)
-                print(f"Flag: {flag}")
-                if flag:
-                    break
-                else:
-                    print(f"Failed , retrying... flag: {flag}")
-                    count += 1
-            except Exception as e:
-                count += 1
-                print(f"Error in steps: {e}. Retrying...")
+       image = cv2.imread(image_path.replace("\\", "/"))
+       count=0
+       while count<3:
+           try:
+               prediction_text = model.predict(image)
+               cer = get_cer(prediction_text, label)
+               print(f"Image: {image_path}, Label: {label}, Prediction: {prediction_text}, CER: {cer}")
+               test_google_search.step2(wait, prediction_text)
+               accum_cer.append(cer)
+               flag=test_google_search.step3(wait,docno)
+               print(f"Flag: {flag}")
+               if flag:
+                   flag=test_google_search.step4(wait,docno) 
+                   break
+               else:
+                   print(f"Failed , retrying... flag: {flag}")
+                   count += 1   
+           except Exception as e:
+               count += 1
+               print(f"Error in steps: {e}. Retrying...")
         
     print(f"Average CER: {np.average(accum_cer)}")
+
+if __name__ == "__main__":
+    import pandas as pd
+    from tqdm import tqdm
+    from mltu.configs import BaseModelConfigs
+    import test_google_search
+    docno = 1
+    while docno <= 100:
+     new_func(ImageToWordModel,docno)
+     docno += 1
     
     
