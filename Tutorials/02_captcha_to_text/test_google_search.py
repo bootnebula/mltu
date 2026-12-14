@@ -6,6 +6,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
@@ -100,6 +101,11 @@ def step1(DOCNO):
         wait = WebDriverWait(driver, 20)
         driver.get("https://pearl.registration.kerala.gov.in/index.php")
 
+        search_box = wait.until(
+            EC.element_to_be_clickable((By.XPATH, "//a[normalize-space()='Search/Query']")))
+        ActionChains(driver).move_to_element(search_box).pause(0.5).perform()
+       # search_box.click() 
+
         doc_box = wait.until(
         EC.element_to_be_clickable(
             (By.XPATH, "//a[normalize-space()='Document Details']")
@@ -149,7 +155,7 @@ def step1(DOCNO):
         print(f"Google search automation failed: {error}")
         raise
     return wait
-#step1()
+step1("1")
 
 def step2(wait,number):
    # wait = WebDriverWait(driver, 20)

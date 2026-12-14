@@ -31,7 +31,7 @@ def new_func(ImageToWordModel,docno):
 
     model = ImageToWordModel(model_path=configs.model_path, char_list=configs.vocab)
 
-    df = pd.read_csv("Models/02_captcha_to_text/202612082157/val.csv").values.tolist()
+    df = pd.read_csv("Models/02_captcha_to_text/202612082157/val1.csv").values.tolist()
 
     accum_cer = []
     for image_path, label in tqdm(df):
@@ -63,8 +63,8 @@ if __name__ == "__main__":
     from tqdm import tqdm
     from mltu.configs import BaseModelConfigs
     import test_google_search
-    docno = 1
-    while docno <= 100:
+    docno = 67
+    while docno <= 200:
      new_func(ImageToWordModel,docno)
      docno += 1
     
