@@ -103,7 +103,7 @@ def step1(DOCNO):
 
         search_box = wait.until(
             EC.element_to_be_clickable((By.XPATH, "//a[normalize-space()='Search/Query']")))
-        ActionChains(driver).move_to_element(search_box).pause(0.5).perform()
+        ActionChains(driver).move_to_element(search_box).pause(2).perform()
        # search_box.click() 
 
         doc_box = wait.until(
@@ -143,19 +143,19 @@ def step1(DOCNO):
 
         docno.send_keys(DOCNO)
 
-        time.sleep(5)
+   
 
         year = wait.until(
             EC.element_to_be_clickable((By.XPATH, "//input[@id='year'] "))) 
         year.send_keys(YEAR)
-        time.sleep(2)
+
 
         print(f"Google search automation doc no {DOCNO}  Year :{YEAR}" )
     except Exception as error:
         print(f"Google search automation failed: {error}")
         raise
     return wait
-step1("1")
+#step1("1")
 
 def step2(wait,number):
    # wait = WebDriverWait(driver, 20)

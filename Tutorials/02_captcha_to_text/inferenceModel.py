@@ -63,7 +63,7 @@ if __name__ == "__main__":
     from tqdm import tqdm
     from mltu.configs import BaseModelConfigs
     import test_google_search
-    docno = 67
+    docno = 108
     while docno <= 200:
      new_func(ImageToWordModel,docno)
      docno += 1
