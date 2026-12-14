@@ -28,7 +28,7 @@ if __name__ == "__main__":
     from mltu.configs import BaseModelConfigs
     import test_google_search
 
-    wait=test_google_search.step1()
+    wait=test_google_search.step1("870")
    # test_google_search.step2(driver)
 
     configs = BaseModelConfigs.load("Models/02_captcha_to_text/202612082157/configs.yaml")
@@ -45,9 +45,22 @@ if __name__ == "__main__":
 
         cer = get_cer(prediction_text, label)
         print(f"Image: {image_path}, Label: {label}, Prediction: {prediction_text}, CER: {cer}")
-        test_google_search.step2(wait, prediction_text)
-        accum_cer.append(cer)
-
+        count=0
+        while count<3:
+            try:
+                test_google_search.step2(wait, prediction_text)
+                accum_cer.append(cer)
+                flag=test_google_search.step3(wait)
+                print(f"Flag: {flag}")
+                if flag:
+                    break
+                else:
+                    print(f"Failed , retrying... flag: {flag}")
+                    count += 1
+            except Exception as e:
+                count += 1
+                print(f"Error in steps: {e}. Retrying...")
+        
     print(f"Average CER: {np.average(accum_cer)}")
     
     

@@ -16,7 +16,7 @@ CAPTCHA_OUTPUT = os.path.join(
     "pearls1",
     "captch1.png",
 )
-
+driver = None
 
 def capture_captcha(driver, wait, retries=3):
     os.makedirs(os.path.dirname(CAPTCHA_OUTPUT), exist_ok=True)
@@ -83,7 +83,7 @@ def select_sro(wait, sro_name, retries=3):
                 raise
             time.sleep(1)
 
-def step1():
+def step1(DOCNO):
     options = Options()
 
     chromium_binary = os.environ.get(
@@ -111,7 +111,7 @@ def step1():
 
         DISTRICT =  "Thrissur"
         SRO =  "Vadakkumkara"
-        DOCNO =  "870"
+        #DOCNO =  "870"
         YEAR=  "1978"
 
         image_element = capture_captcha(driver, wait)
@@ -144,7 +144,7 @@ def step1():
         year.send_keys(YEAR)
         time.sleep(2)
 
-        print("Google search automation passed")
+        print(f"Google search automation doc no {DOCNO}  Year :{YEAR}" )
     except Exception as error:
         print(f"Google search automation failed: {error}")
         raise
@@ -159,4 +159,36 @@ def step2(wait,number):
 
     captch.send_keys(CAPTCHA)
     time.sleep(2)
-    print("captcha  automation passed")
+    print(f"captcha : {CAPTCHA} automation progress" )
+
+def step3(wait):
+        try:
+            submit_button = wait.until(
+                EC.element_to_be_clickable((By.XPATH, "(//input[@id='search'])[1]"))
+            )
+            submit_button.click()
+            print("Form submitted successfully.")
+            wait.until(EC.presence_of_element_located((By.XPATH, "//td[normalize-space()='Claimant Details']")))
+            print("Serch results loaded successfully.")
+            screenshot_output = os.path.join(
+                os.path.dirname(__file__),
+                "Datasets/pearls1/form_submission_success.png",
+            )
+            webdriver_instance = getattr(wait, "_driver", None)
+            if webdriver_instance is None:
+                raise RuntimeError("WebDriver instance is unavailable")
+
+            if not webdriver_instance.save_screenshot(screenshot_output):
+                raise RuntimeError("Could not save form submission screenshot")
+
+            if not os.path.isfile(screenshot_output) or os.path.getsize(screenshot_output) <= 100:
+                raise RuntimeError("Saved screenshot is missing or empty")
+
+            print(f"screen shot captured successfully: {screenshot_output}")
+            return True
+        except Exception as error:
+            print(f"Form submission attempt failed: {error}")
+            print("If results failed try change image button.")
+            reloadBig=wait.until(EC.presence_of_element_located((By.XPATH, "//img[@title='Click here to change the character verification code']")))
+            reloadBig.click()
+            return False
