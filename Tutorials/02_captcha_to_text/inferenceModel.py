@@ -24,7 +24,7 @@ class ImageToWordModel(OnnxInferenceModel):
 
 def new_func(ImageToWordModel,docno):
     
-    wait=test_google_search.step1(docno)
+    wait,driver =test_google_search.step1(docno)
    # test_google_search.step2(driver)
 
     configs = BaseModelConfigs.load("Models/02_captcha_to_text/202612082157/configs.yaml")
@@ -35,27 +35,28 @@ def new_func(ImageToWordModel,docno):
 
     accum_cer = []
     for image_path, label in tqdm(df):
-       image = cv2.imread(image_path.replace("\\", "/"))
        count=0
        while count<3:
            try:
+               image = cv2.imread(image_path.replace("\\", "/"))
                prediction_text = model.predict(image)
                cer = get_cer(prediction_text, label)
                print(f"Image: {image_path}, Label: {label}, Prediction: {prediction_text}, CER: {cer}")
                test_google_search.step2(wait, prediction_text)
                accum_cer.append(cer)
-               flag=test_google_search.step3(wait,docno)
+               flag=test_google_search.step3(wait,docno,driver)
                print(f"Flag: {flag}")
-               if flag:
-                   flag=test_google_search.step4(wait,docno) 
+               if flag > 0:
+                   print(f"got search result {flag}")
+                   retryflag=test_google_search.step4(wait,docno,flag) 
                    break
                else:
-                   print(f"Failed , retrying... flag: {flag}")
+                   print(f"Failed , retrying... flag: {retryflag}")
                    count += 1   
            except Exception as e:
                count += 1
                print(f"Error in steps: {e}. Retrying...")
-        
+    driver.quit()    
     print(f"Average CER: {np.average(accum_cer)}")
 
 if __name__ == "__main__":
@@ -63,8 +64,8 @@ if __name__ == "__main__":
     from tqdm import tqdm
     from mltu.configs import BaseModelConfigs
     import test_google_search
-    docno = 108
-    while docno <= 200:
+    docno = 1134
+    while docno <= 1200:
      new_func(ImageToWordModel,docno)
      docno += 1
     

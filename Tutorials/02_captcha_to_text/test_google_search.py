@@ -1,4 +1,3 @@
-# filepath: /Users/akhil/Documents/pearl/mltu/Tutorials/02_captcha_to_text/test_google_search.py
 import os
 import time
 
@@ -51,7 +50,7 @@ def capture_captcha(driver, wait, retries=3):
                     print(f"CAPTCHA screenshot saved: {CAPTCHA_OUTPUT}")
                     return image_element
 
-            raise RuntimeError("CAPTCHA screenshot was empty or could not be saved")
+            raise RuntimeError("CAPTCHA1 screenshot was empty or could not be saved")
         except Exception as error:
             print(f"CAPTCHA capture attempt {attempt}/{retries} failed: {error}")
             if attempt == retries:
@@ -94,7 +93,7 @@ def step1(DOCNO):
     if os.path.isfile(chromium_binary):
         options.binary_location = chromium_binary
     options.add_argument("--start-maximized")
-
+    options.add_argument("--headless")
     driver = webdriver.Chrome(options=options)
 
     try:
@@ -154,7 +153,7 @@ def step1(DOCNO):
     except Exception as error:
         print(f"Google search automation failed: {error}")
         raise
-    return wait
+    return wait,driver
 #step1("1")
 
 def step2(wait,number):
@@ -167,7 +166,7 @@ def step2(wait,number):
     time.sleep(2)
     print(f"captcha : {CAPTCHA} automation progress" )
 
-def step3(wait, docno=None):
+def step3(wait, docno, driver):
         try:
             submit_button = wait.until(
                 EC.element_to_be_clickable((By.XPATH, "(//input[@id='search'])[1]"))
@@ -176,9 +175,9 @@ def step3(wait, docno=None):
             print("Form submitted successfully.")
             try:
                 wait.until(EC.presence_of_element_located((By.XPATH, "(//img[@alt='no data'])[1]")))
-                return True    
+                return 1    
             except Exception as error:
-                print(f"Form submission successful, but no data found: {error}")
+                print(f"Form submission successful, searching continue: {error}")
   
             wait.until(EC.presence_of_element_located((By.XPATH, "//td[normalize-space()='Claimant Details']")))
             print("Serch results loaded successfully.")
@@ -201,7 +200,7 @@ def step3(wait, docno=None):
                 raise RuntimeError("Saved screenshot is missing or empty")
 
             print(f"screen shot captured successfully: {screenshot_output}")
-            return True
+            return 2
         except Exception as error:
             print(f"Form submission attempt failed: {error}")
             print("If results failed try change image button.")
@@ -210,32 +209,37 @@ def step3(wait, docno=None):
             print("************************change CATCH TO NEW ***********.")
             capture_captcha(driver, wait,1)
             print("************************DONE CATCH TO NEW ***********.")
-            return False
+            return 0
 
-def step4(wait, docno):
+def step4(wait, docno, flag):
+        print(f"ste4 called with flag: {flag} and docno: {docno}")
         try:
-            wait.until(EC.presence_of_element_located((By.XPATH, "//td[contains(text(),'പ്രഭാകരൻ')]")))
-            print("Serch results പ്രഭാകരൻ loaded successfully.")
-            screenshot_output = os.path.join(
-                os.path.dirname(__file__),
-                "Datasets",
-                "pearls1",
-                f"match_success{docno or 'unknown'}.png",
-            )
-            os.makedirs(os.path.dirname(screenshot_output), exist_ok=True)
+            if  flag==2:
+                wait.until(EC.presence_of_element_located((By.XPATH, "//td[contains(text(),'പ്രഭാകരൻ')]")))
+                print("Serch results പ്രഭാകരൻ loaded successfully.")
+                screenshot_output = os.path.join(
+                    os.path.dirname(__file__),
+                    "Datasets",
+                    "pearls1",
+                    f"match_success{docno or 'unknown'}.png",
+                )
+                os.makedirs(os.path.dirname(screenshot_output), exist_ok=True)
 
-            webdriver_instance = getattr(wait, "_driver", None)
-            if webdriver_instance is None:
-                raise RuntimeError("WebDriver instance is unavailable")
+                webdriver_instance = getattr(wait, "_driver", None)
+                if webdriver_instance is None:
+                    raise RuntimeError("WebDriver instance is unavailable")
 
-            if not webdriver_instance.save_screenshot(screenshot_output):
-                raise RuntimeError("Could not save form submission screenshot")
+                if not webdriver_instance.save_screenshot(screenshot_output):
+                    raise RuntimeError("Could not save form submission screenshot")
 
-            if not os.path.isfile(screenshot_output) or os.path.getsize(screenshot_output) <= 100:
-                raise RuntimeError("Saved screenshot is missing or empty")
+                if not os.path.isfile(screenshot_output) or os.path.getsize(screenshot_output) <= 100:
+                    raise RuntimeError("Saved screenshot is missing or empty")
 
-            print(f"docno  successfully matched: {screenshot_output}")
-            return True
+                print(f"docno  successfully matched: {screenshot_output}")
+                return True
+            if flag==1:
+                print(f"No Records found! {docno}")
+                raise Exception(f"No Records found! {docno}")
         except Exception as error:
             print(f"match submission attempt failed: {error}")
             print("If results failed try change image button.cature screens hot *****")
