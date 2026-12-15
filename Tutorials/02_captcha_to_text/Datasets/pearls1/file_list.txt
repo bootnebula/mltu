@@ -1,0 +1,13 @@
+total 56
+drwxr-xr-x   12 akhil  staff   384B Dec 15 11:29 .
+drwxr-xr-x    7 akhil  staff   224B Dec 12 11:27 ..
+-rw-r--r--    1 akhil  staff    18K Dec 15 11:28 .DS_Store
+drwxr-xr-x  114 akhil  staff   3.6K Dec 14 18:33 78-108
+drwxr-xr-x  335 akhil  staff    10K Dec 15 10:55 78-1200
+drwxr-xr-x   92 akhil  staff   2.9K Dec 14 20:14 78-200
+drwxr-xr-x  226 akhil  staff   7.1K Dec 14 21:26 78-400
+drwxr-xr-x   54 akhil  staff   1.7K Dec 14 22:31 78-500
+drwxr-xr-x  392 akhil  staff    12K Dec 15 06:22 78-800
+drwxr-xr-x  116 akhil  staff   3.6K Dec 14 22:01 78-900
+-rw-r--r--    1 akhil  staff   4.8K Dec 15 11:22 captch1.png
+-rw-r--r--    1 akhil  staff     0B Dec 15 11:29 file_list.txt
